@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>猫咪图鉴 | Cat Atlas</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1f2330;
+      --muted: #666f83;
+      --line: rgba(31, 35, 48, .12);
+      --paper: #fffaf2;
+      --soft: #f5eadb;
+      --coral: #e96f5d;
+      --teal: #1d8b8f;
+      --gold: #e7a93f;
+      --leaf: #5d8a4b;
+      --shadow: 0 24px 70px rgba(31, 35, 48, .18);
+      --radius: 8px;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(120deg, rgba(233, 111, 93, .16), transparent 34%),
+        linear-gradient(230deg, rgba(29, 139, 143, .16), transparent 38%),
+        var(--paper);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .42;
+      background-image:
+        linear-gradient(rgba(31, 35, 48, .05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(31, 35, 48, .05) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(to bottom, #000, transparent 72%);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 36px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mark {
+      width: 42px;
+      height: 42px;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #ffffff;
+      box-shadow: 5px 5px 0 var(--gold);
+      flex: 0 0 auto;
+    }
+
+    .mark svg {
+      width: 24px;
+      height: 24px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(22px, 4vw, 38px);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .brand span {
+      color: var(--muted);
+      display: block;
+      margin-top: 5px;
+      font-size: 13px;
+    }
+
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: min(360px, 100%);
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .78);
+      border-radius: 999px;
+      padding: 10px 14px;
+      backdrop-filter: blur(12px);
+    }
+
+    .search svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--muted);
+      flex: 0 0 auto;
+    }
+
+    .search input {
+      border: 0;
+      outline: 0;
+      background: transparent;
+      width: 100%;
+      color: var(--ink);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      gap: 22px;
+      align-items: stretch;
+      min-height: 620px;
+    }
+
+    .stage {
+      position: relative;
+      min-height: 560px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #1f2330;
+      box-shadow: var(--shadow);
+      isolation: isolate;
+    }
+
+    .stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to top, rgba(16, 19, 27, .78), rgba(16, 19, 27, .08) 58%),
+        linear-gradient(110deg, rgba(16, 19, 27, .38), transparent 46%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .stage img {
+      height: 100%;
+      min-height: 560px;
+      object-fit: cover;
+      transform: scale(1.04);
+      transition: transform .6s ease, filter .6s ease;
+      filter: saturate(1.04) contrast(1.02);
+    }
+
+    .stage:hover img {
+      transform: scale(1.08);
+    }
+
+    .cat-copy {
+      position: absolute;
+      left: clamp(18px, 4vw, 44px);
+      right: clamp(18px, 4vw, 44px);
+      bottom: clamp(18px, 4vw, 42px);
+      color: #fff;
+      z-index: 2;
+    }
+
+    .cat-copy .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, .16);
+      border: 1px solid rgba(255, 255, 255, .24);
+      border-radius: 999px;
+      padding: 8px 12px;
+      backdrop-filter: blur(10px);
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .cat-copy h2 {
+      font-size: clamp(42px, 9vw, 104px);
+      line-height: .9;
+      margin: 0 0 14px;
+      letter-spacing: 0;
+      max-width: 780px;
+    }
+
+    .cat-copy p {
+      max-width: 620px;
+      margin: 0 0 22px;
+      color: rgba(255, 255, 255, .86);
+      line-height: 1.8;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .primary,
+    .ghost {
+      border: 0;
+      border-radius: 999px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 18px;
+      white-space: nowrap;
+    }
+
+    .primary {
+      background: #fff;
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .ghost {
+      background: rgba(255, 255, 255, .13);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, .26);
+      backdrop-filter: blur(10px);
+    }
+
+    .primary svg,
+    .ghost svg,
+    .chip svg,
+    .detail-close svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: 0 0 auto;
+    }
+
+    .side {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 560px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, .74);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 13px;
+      backdrop-filter: blur(12px);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .72);
+      min-height: 38px;
+      padding: 0 13px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .chip.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .cards {
+      display: grid;
+      gap: 12px;
+      overflow: auto;
+      padding-right: 4px;
+      max-height: 464px;
+      scrollbar-width: thin;
+    }
+
+    .cat-card {
+      display: grid;
+      grid-template-columns: 104px 1fr;
+      align-items: stretch;
+      gap: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .78);
+      border-radius: var(--radius);
+      padding: 8px;
+      text-align: left;
+      transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+      backdrop-filter: blur(12px);
+    }
+
+    .cat-card:hover,
+    .cat-card.active {
+      transform: translateY(-2px);
+      border-color: rgba(233, 111, 93, .52);
+      box-shadow: 0 14px 32px rgba(31, 35, 48, .13);
+    }
+
+    .thumb {
+      height: 112px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--soft);
+    }
+
+    .thumb img {
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-body {
+      min-width: 0;
+      padding: 4px 4px 4px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .card-body strong {
+      font-size: 18px;
+    }
+
+    .card-body span {
+      color: var(--muted);
+      margin-top: 5px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .tags small {
+      background: rgba(29, 139, 143, .12);
+      color: #0f686b;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+
+    .detail {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, .76);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      backdrop-filter: blur(12px);
+    }
+
+    .panel h3 {
+      margin: 0 0 12px;
+      font-size: 22px;
+    }
+
+    .panel p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .fact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .fact {
+      border-radius: var(--radius);
+      background: var(--soft);
+      padding: 12px;
+      min-height: 78px;
+    }
+
+    .fact span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .fact strong {
+      font-size: 16px;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .gallery img {
+      height: 180px;
+      object-fit: cover;
+      border-radius: var(--radius);
+      box-shadow: 0 10px 24px rgba(31, 35, 48, .12);
+    }
+
+    .gallery img:first-child {
+      grid-row: span 2;
+      height: 370px;
+    }
+
+    dialog {
+      width: min(720px, calc(100% - 28px));
+      border: 0;
+      border-radius: var(--radius);
+      padding: 0;
+      background: #fffdf8;
+      color: var(--ink);
+      box-shadow: var(--shadow);
+    }
+
+    dialog::backdrop {
+      background: rgba(16, 19, 27, .58);
+      backdrop-filter: blur(6px);
+    }
+
+    .detail-head {
+      position: relative;
+      height: 280px;
+      overflow: hidden;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+
+    .detail-head img {
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .detail-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      color: #fff;
+      background: rgba(16, 19, 27, .45);
+      backdrop-filter: blur(10px);
+    }
+
+    .detail-body {
+      padding: 22px;
+    }
+
+    .detail-body h3 {
+      margin: 0 0 8px;
+      font-size: 32px;
+    }
+
+    .detail-body p {
+      color: var(--muted);
+      line-height: 1.8;
+      margin: 0 0 18px;
+    }
+
+    .meters {
+      display: grid;
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .meter {
+      display: grid;
+      gap: 7px;
+    }
+
+    .meter span {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .bar {
+      height: 8px;
+      border-radius: 999px;
+      background: #ebe0d0;
+      overflow: hidden;
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--coral), var(--gold), var(--teal));
+    }
+
+    @media (max-width: 920px) {
+      .topbar {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .search {
+        width: 100%;
+      }
+
+      .hero,
+      .detail {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        min-height: 0;
+      }
+
+      .side {
+        min-height: 0;
+      }
+
+      .cards {
+        grid-template-columns: repeat(2, minmax(260px, 1fr));
+        overflow-x: auto;
+        overflow-y: hidden;
+        max-height: none;
+        padding-bottom: 8px;
+      }
+
+      .cat-card {
+        min-width: 260px;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .shell {
+        width: min(100% - 20px, 1180px);
+        padding-top: 14px;
+      }
+
+      .stage,
+      .stage img {
+        min-height: 560px;
+      }
+
+      .cat-copy h2 {
+        font-size: 52px;
+      }
+
+      .cat-copy p {
+        font-size: 14px;
+      }
+
+      .stats,
+      .fact-grid,
+      .gallery {
+        grid-template-columns: 1fr;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .cat-card {
+        grid-template-columns: 90px 1fr;
+        min-width: 0;
+      }
+
+      .thumb {
+        height: 104px;
+      }
+
+      .gallery img,
+      .gallery img:first-child {
+        height: 230px;
+        grid-row: auto;
+      }
+
+      .detail-head {
+        height: 220px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 8 4 3l5 3"></path>
+            <path d="m19 8 1-5-5 3"></path>
+            <path d="M4 10c0 6 4 10 8 10s8-4 8-10c0-3-3-5-8-5s-8 2-8 5Z"></path>
+            <path d="M9 13h.01M15 13h.01M12 15v2M10 17h4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>猫咪图鉴</h1>
+          <span>认识性格、习性和适合的家庭环境</span>
+        </div>
+      </div>
+      <label class="search" aria-label="搜索猫咪">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m16.5 16.5 4 4"></path>
+        </svg>
+        <input id="search" placeholder="搜索品种、性格或标签">
+      </label>
+    </header>
+
+    <section class="hero" aria-live="polite">
+      <article class="stage">
+        <img id="heroImage" alt="">
+        <div class="cat-copy">
+          <div class="kicker" id="catOrigin"></div>
+          <h2 id="catName"></h2>
+          <p id="catIntro"></p>
+          <div class="actions">
+            <button class="primary" id="openDetail" type="button">
+              <svg viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+              查看详细介绍
+            </button>
+            <button class="ghost" id="randomCat" type="button">
+              <svg viewBox="0 0 24 24"><path d="M16 3h5v5"></path><path d="M4 20 21 3"></path><path d="M21 16v5h-5"></path><path d="M15 15l6 6"></path><path d="M4 4l5 5"></path></svg>
+              随机看看
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <aside class="side">
+        <div class="stats">
+          <div class="stat"><strong id="statCats">0</strong><span>收录猫咪</span></div>
+          <div class="stat"><strong>4</strong><span>性格维度</span></div>
+          <div class="stat"><strong id="statActive">温柔</strong><span>当前气质</span></div>
+        </div>
+        <nav class="filters" aria-label="猫咪分类">
+          <button class="chip active" data-filter="all" type="button">全部</button>
+          <button class="chip" data-filter="亲人" type="button">亲人</button>
+          <button class="chip" data-filter="安静" type="button">安静</button>
+          <button class="chip" data-filter="活泼" type="button">活泼</button>
+          <button class="chip" data-filter="长毛" type="button">长毛</button>
+        </nav>
+        <div class="cards" id="cards" aria-label="猫咪列表"></div>
+      </aside>
+    </section>
+
+    <section class="detail">
+      <article class="panel">
+        <h3 id="careTitle"></h3>
+        <p id="careText"></p>
+        <div class="fact-grid" id="facts"></div>
+      </article>
+      <div class="gallery" id="gallery" aria-label="猫咪图片"></div>
+    </section>
+  </main>
+
+  <dialog id="detailDialog">
+    <div class="detail-head">
+      <img id="dialogImage" alt="">
+      <button class="detail-close" id="closeDetail" type="button" aria-label="关闭详细介绍">
+        <svg viewBox="0 0 24 24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+      </button>
+    </div>
+    <div class="detail-body">
+      <h3 id="dialogName"></h3>
+      <p id="dialogText"></p>
+      <div class="meters" id="meters"></div>
+      <div class="fact-grid" id="dialogFacts"></div>
+    </div>
+  </dialog>
+
+  <script>
+    const cats = [
+      {
+        name: "布偶猫",
+        origin: "美国 | 温柔陪伴型",
+        temperament: "温柔",
+        tags: ["亲人", "安静", "长毛"],
+        intro: "布偶猫像一团会回应你的云，亲近人、脾气稳定，适合喜欢安静陪伴的家庭。",
+        care: "布偶猫被毛柔软但容易打结，建议每周梳理 2 到 3 次。它们通常不爱高强度运动，更适合用逗猫棒、隧道和短时间互动保持状态。",
+        facts: {
+          "体型": "大型，成年约 4.5-9kg",
+          "毛发": "中长毛，需要规律梳理",
+          "适合": "家庭陪伴、新手友好",
+          "注意": "控制体重，避免过度喂食"
+        },
+        scores: { "亲人程度": 96, "运动需求": 48, "打理难度": 72, "独处适应": 58 },
+        images: [
+          "https://images.unsplash.com/photo-1606214174585-fe31582dc6ee?auto=format&fit=crop&w=1400&q=85",
+          "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=900&q=85",
+          "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=900&q=85"
+        ]
+      },
+      {
+        name: "英短蓝猫",
+        origin: "英国 | 稳重治愈型",
+        temperament: "稳重",
+        tags: ["亲人", "安静", "短毛"],
+        intro: "圆脸、厚爪、慢半拍的可爱，英短蓝猫独立但不冷淡，是很会把家变柔软的伙伴。",
+        care: "英短蓝猫骨架结实，食量管理很重要。短毛不代表不用梳，换毛季每天简单梳一遍能明显减少浮毛，也能帮助观察皮肤和体重变化。",
+        facts: {
+          "体型": "中大型，肌肉感明显",
+          "毛发": "短而密，换毛季浮毛多",
+          "适合": "公寓、节奏稳定的家庭",
+          "注意": "易发胖，重视运动和饮食"
+        },
+        scores: { "亲人程度": 82, "运动需求": 45, "打理难度": 42, "独处适应": 78 },
+        images: [
+          "https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=1400&q=85",
+          "https://images.unsplash.com/photo-1526336024174-e58f5cdd8e13?auto=format&fit=crop&w=900&q=85",
+          "https://images.unsplash.com/photo-1533743983669-94fa5c4338ec?auto=format&fit=crop&w=900&q=85"
+        ]
+      },
+      {
+        name: "缅因猫",
+        origin: "美国缅因州 | 大型社交型",
+        temperament: "聪明",
+        tags: ["亲人", "活泼", "长毛"],
+        intro: "缅因猫体型醒目，性格却常常像家里的热心朋友，喜欢参与生活，也很擅长学习互动。",
+        care: "缅因猫需要更大的活动空间和结实的猫爬架。它们被毛厚、尾巴蓬松，胸腹和腋下更容易打结，梳毛时要特别照顾这些位置。",
+        facts: {
+          "体型": "大型，成年可达 6-11kg",
+          "毛发": "长毛，尾巴和围脖浓密",
+          "适合": "有空间、愿意互动的家庭",
+          "注意": "准备大号用品和稳固爬架"
+        },
+        scores: { "亲人程度": 88, "运动需求": 78, "打理难度": 82, "独处适应": 64 },
+        images: [
+          "https://images.unsplash.com/photo-1570824104453-508955ab713e?auto=format&fit=crop&w=1400&q=85",
+          "https://images.unsplash.com/photo-1560114928-40f1f1eb26a0?auto=format&fit=crop&w=900&q=85",
+          "https://images.unsplash.com/photo-1592194996308-7b43878e84a6?auto=format&fit=crop&w=900&q=85"
+        ]
+      },
+      {
+        name: "暹罗猫",
+        origin: "泰国 | 高表达型",
+        temperament: "活泼",
+        tags: ["亲人", "活泼", "短毛"],
+        intro: "暹罗猫会把想法写在声音和动作里，黏人、好奇、反应快，像家里一位很会聊天的小成员。",
+        care: "暹罗猫需要充足互动和环境丰富化，适合益智喂食器、追逐玩具和固定陪玩时间。它们短毛打理简单，但情绪需求不能被忽略。",
+        facts: {
+          "体型": "中等，线条修长",
+          "毛发": "短毛，护理轻松",
+          "适合": "陪伴时间多、喜欢互动的人",
+          "注意": "精力旺盛，可能爱叫"
+        },
+        scores: { "亲人程度": 94, "运动需求": 86, "打理难度": 28, "独处适应": 38 },
+        images: [
+          "https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?auto=format&fit=crop&w=1400&q=85",
+          "https://images.unsplash.com/photo-1583795128727-6ec3642408f8?auto=format&fit=crop&w=900&q=85",
+          "https://images.unsplash.com/photo-1543852786-1cf6624b9987?auto=format&fit=crop&w=900&q=85"
+        ]
+      },
+      {
+        name: "橘猫",
+        origin: "常见花色 | 阳光饭搭子",
+        temperament: "亲切",
+        tags: ["亲人", "活泼", "短毛"],
+        intro: "橘猫不是单一品种，而是一种温暖醒目的花色。很多橘猫性格外向，吃饭积极，存在感很足。",
+        care: "橘猫个体差异很大，照护重点是按年龄和体况管理饮食。它们常常食欲好，适合用定量喂食、慢食碗和游戏消耗来避免发胖。",
+        facts: {
+          "体型": "差异大，取决于品种和体况",
+          "毛发": "多为短毛，也有长毛个体",
+          "适合": "愿意领养、接受个体差异的家庭",
+          "注意": "定期体检，关注体重"
+        },
+        scores: { "亲人程度": 80, "运动需求": 68, "打理难度": 36, "独处适应": 68 },
+        images: [
+          "https://images.unsplash.com/photo-1548247416-ec66f4900b2e?auto=format&fit=crop&w=1400&q=85",
+          "https://images.unsplash.com/photo-1478098711619-5ab0b478d6e6?auto=format&fit=crop&w=900&q=85",
+          "https://images.unsplash.com/photo-1501820488136-72669149e0d4?auto=format&fit=crop&w=900&q=85"
+        ]
+      }
+    ];
+
+    const state = {
+      active: 0,
+      filter: "all",
+      query: ""
+    };
+
+    const els = {
+      cards: document.querySelector("#cards"),
+      heroImage: document.querySelector("#heroImage"),
+      catOrigin: document.querySelector("#catOrigin"),
+      catName: document.querySelector("#catName"),
+      catIntro: document.querySelector("#catIntro"),
+      statCats: document.querySelector("#statCats"),
+      statActive: document.querySelector("#statActive"),
+      careTitle: document.querySelector("#careTitle"),
+      careText: document.querySelector("#careText"),
+      facts: document.querySelector("#facts"),
+      gallery: document.querySelector("#gallery"),
+      search: document.querySelector("#search"),
+      dialog: document.querySelector("#detailDialog"),
+      dialogImage: document.querySelector("#dialogImage"),
+      dialogName: document.querySelector("#dialogName"),
+      dialogText: document.querySelector("#dialogText"),
+      meters: document.querySelector("#meters"),
+      dialogFacts: document.querySelector("#dialogFacts")
+    };
+
+    const iconStar = '<svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2 7.5 14 3 9.6l6.2-.9L12 3Z"></path></svg>';
+
+    function filteredCats() {
+      const q = state.query.trim().toLowerCase();
+      return cats
+        .map((cat, index) => ({ cat, index }))
+        .filter(({ cat }) => state.filter === "all" || cat.tags.includes(state.filter))
+        .filter(({ cat }) => {
+          const haystack = [cat.name, cat.origin, cat.temperament, cat.intro, ...cat.tags].join(" ").toLowerCase();
+          return haystack.includes(q);
+        });
+    }
+
+    function renderCards() {
+      const list = filteredCats();
+      els.cards.innerHTML = "";
+
+      if (!list.length) {
+        els.cards.innerHTML = '<article class="panel"><p>没有找到匹配的猫咪，换个关键词试试。</p></article>';
+        return;
+      }
+
+      if (!list.some(({ index }) => index === state.active)) {
+        state.active = list[0].index;
+      }
+
+      list.forEach(({ cat, index }) => {
+        const button = document.createElement("button");
+        button.className = `cat-card${index === state.active ? " active" : ""}`;
+        button.type = "button";
+        button.innerHTML = `
+          <div class="thumb"><img src="${cat.images[0]}" alt="${cat.name}"></div>
+          <div class="card-body">
+            <strong>${cat.name}</strong>
+            <span>${cat.origin}</span>
+            <div class="tags">${cat.tags.slice(0, 3).map(tag => `<small>${tag}</small>`).join("")}</div>
+          </div>
+        `;
+        button.addEventListener("click", () => selectCat(index));
+        els.cards.appendChild(button);
+      });
+    }
+
+    function renderFacts(target, facts) {
+      target.innerHTML = Object.entries(facts).map(([label, value]) => `
+        <div class="fact">
+          <span>${label}</span>
+          <strong>${value}</strong>
+        </div>
+      `).join("");
+    }
+
+    function selectCat(index) {
+      state.active = index;
+      const cat = cats[index];
+
+      els.heroImage.src = cat.images[0];
+      els.heroImage.alt = cat.name;
+      els.catOrigin.innerHTML = `${iconStar}${cat.origin}`;
+      els.catName.textContent = cat.name;
+      els.catIntro.textContent = cat.intro;
+      els.statCats.textContent = cats.length;
+      els.statActive.textContent = cat.temperament;
+      els.careTitle.textContent = `${cat.name}照护重点`;
+      els.careText.textContent = cat.care;
+      renderFacts(els.facts, cat.facts);
+      els.gallery.innerHTML = cat.images.map((src, imgIndex) => `<img src="${src}" alt="${cat.name}图片 ${imgIndex + 1}">`).join("");
+      renderCards();
+    }
+
+    function openDetail() {
+      const cat = cats[state.active];
+      els.dialogImage.src = cat.images[0];
+      els.dialogImage.alt = cat.name;
+      els.dialogName.textContent = cat.name;
+      els.dialogText.textContent = `${cat.intro}${cat.care}`;
+      els.meters.innerHTML = Object.entries(cat.scores).map(([label, value]) => `
+        <div class="meter">
+          <span><b>${label}</b><b>${value}%</b></span>
+          <div class="bar"><i style="width: ${value}%"></i></div>
+        </div>
+      `).join("");
+      renderFacts(els.dialogFacts, cat.facts);
+      els.dialog.showModal();
+    }
+
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach(item => item.classList.remove("active"));
+        chip.classList.add("active");
+        state.filter = chip.dataset.filter;
+        renderCards();
+        selectCat(state.active);
+      });
+    });
+
+    els.search.addEventListener("input", event => {
+      state.query = event.target.value;
+      renderCards();
+      selectCat(state.active);
+    });
+
+    document.querySelector("#openDetail").addEventListener("click", openDetail);
+    document.querySelector("#closeDetail").addEventListener("click", () => els.dialog.close());
+    document.querySelector("#randomCat").addEventListener("click", () => {
+      let next = Math.floor(Math.random() * cats.length);
+      if (next === state.active) next = (next + 1) % cats.length;
+      selectCat(next);
+    });
+
+    selectCat(0);
+  </script>
+</body>
+</html>
